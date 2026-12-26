@@ -39,7 +39,6 @@ const (
 	gaieDefaultEPPImage = "registry.k8s.io/gateway-api-inference-extension/lwepp:v1.6.2"
 
 	gaieInferenceGroup = "inference.networking.k8s.io"
-	gaieGatewayGroup   = "gateway.networking.k8s.io"
 )
 
 var (
@@ -215,7 +214,7 @@ func TestAdvancedInferenceIngress(t *testing.T) {
 	if err := checkGAIEInstalled(clientset); err != nil {
 		t.Fatalf("ENVIRONMENT ERROR: %v. Install the Gateway API Inference Extension CRDs to run this test.", err)
 	}
-	t.Logf("GAIE CRDs verified: %s/v1 and %s/v1 APIs are available", gaieInferenceGroup, gaieGatewayGroup)
+	t.Logf("GAIE CRDs verified: %s/v1 and %s/v1 APIs are available", gaieInferenceGroup, gatewayAPIGroupVersion.Group)
 
 	// Validate that the GatewayClass exists and is Accepted before spending time
 	// creating resources.
@@ -347,7 +346,7 @@ func TestAdvancedInferenceIngress(t *testing.T) {
 func checkGAIEInstalled(c kubernetes.Interface) error {
 	for _, gv := range []string{
 		gaieInferenceGroup + "/v1",
-		gaieGatewayGroup + "/v1",
+		gatewayAPIGroupVersion.String(),
 	} {
 		if _, err := c.Discovery().ServerResourcesForGroupVersion(gv); err != nil {
 			return fmt.Errorf("%w: %s is not served (%v)", errGAIENotInstalled, gv, err)
@@ -463,7 +462,7 @@ func buildInferencePool(ns, name, labelKey, eppName string, eppPort, targetPort 
 // buildGAIEGateway builds a Gateway with a single HTTP listener.
 func buildGAIEGateway(ns, name, gatewayClass string, listenPort int) *unstructured.Unstructured {
 	return &unstructured.Unstructured{Object: map[string]any{
-		"apiVersion": gaieGatewayGroup + "/v1",
+		"apiVersion": gatewayAPIGroupVersion.String(),
 		"kind":       "Gateway",
 		"metadata":   map[string]any{"name": name, "namespace": ns},
 		"spec": map[string]any{
@@ -482,7 +481,7 @@ func buildGAIEGateway(ns, name, gatewayClass string, listenPort int) *unstructur
 // InferencePool backend.
 func buildGAIEHTTPRoute(ns, name, gatewayName, poolName string, backendPort int32) *unstructured.Unstructured {
 	return &unstructured.Unstructured{Object: map[string]any{
-		"apiVersion": gaieGatewayGroup + "/v1",
+		"apiVersion": gatewayAPIGroupVersion.String(),
 		"kind":       "HTTPRoute",
 		"metadata":   map[string]any{"name": name, "namespace": ns},
 		"spec": map[string]any{
